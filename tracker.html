@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title id="page-title">Course Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0c10;
+        --surface: #0f1218;
+        --card: #13171f;
+        --border: #1e2530;
+        --border-bright: #2a3444;
+        --php-blue: #7b9feb;
+        --php-purple: #9b7fe8;
+        --php-cyan: #4ec9b0;
+        --php-orange: #f07f3c;
+        --php-green: #6bcb77;
+        --text: #d4dce8;
+        --text-dim: #6b7a8d;
+        --text-muted: #3d4855;
+        --accent: #7b9feb;
+        --header-bg: rgba(10, 12, 16, 0.92);
+        --progress-bg: rgba(15, 18, 24, 0.95);
+        --section-header-bg: rgba(10, 12, 16, 0.95);
+        --white: #fff;
+        --grid-color: rgba(123, 159, 235, 0.03);
+        --item-done-bg: rgba(107, 203, 119, 0.03);
+        --nav-shadow: none;
+        --item-hover: rgba(123, 159, 235, 0.04);
+        --item-done-hover: rgba(107, 203, 119, 0.06);
+        --section-hover: rgba(15, 18, 24, 0.98);
+      }
+
+      [data-theme="light"] {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --card: #f1f5f9;
+        --border: #e2e8f0;
+        --border-bright: #cbd5e1;
+        --text: #1e293b;
+        --text-dim: #475569;
+        --text-muted: #94a3b8;
+        --php-blue: #3b82f6;
+        --php-purple: #8b5cf6;
+        --php-cyan: #0d9488;
+        --php-orange: #ea580c;
+        --php-green: #16a34a;
+        --header-bg: rgba(248, 250, 252, 0.85);
+        --progress-bg: rgba(255, 255, 255, 0.9);
+        --section-header-bg: rgba(248, 250, 252, 0.9);
+        --white: #1e293b;
+        --grid-color: rgba(59, 130, 246, 0.06);
+        --item-done-bg: rgba(22, 163, 74, 0.06);
+        --nav-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        --item-hover: rgba(59, 130, 246, 0.06);
+        --item-done-hover: rgba(22, 163, 74, 0.08);
+        --section-hover: rgba(241, 245, 249, 0.98);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "JetBrains Mono", monospace;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Grid noise texture */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(var(--grid-color) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+        background-size: 32px 32px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .app {
+        position: relative;
+        z-index: 1;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 0 0 80px;
+      }
+
+      /* ── HEADER ── */
+      .header {
+        padding: 32px 20px 24px;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        background: var(--header-bg);
+        backdrop-filter: blur(12px);
+        z-index: 100;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        box-shadow: var(--nav-shadow);
+      }
+
+      .header-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .header-eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        color: var(--php-blue);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+
+      .header-title {
+        font-family: "Syne", sans-serif;
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--white);
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .header-title span {
+        color: var(--php-blue);
+      }
+
+      .header-meta {
+        display: flex;
+        gap: 16px;
+        margin-top: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .badge {
+        font-size: 10px;
+        padding: 3px 8px;
+        border-radius: 3px;
+        letter-spacing: 0.05em;
+      }
+
+      .badge-blue {
+        background: rgba(123, 159, 235, 0.12);
+        color: var(--php-blue);
+        border: 1px solid rgba(123, 159, 235, 0.2);
+      }
+      .badge-purple {
+        background: rgba(155, 127, 232, 0.12);
+        color: var(--php-purple);
+        border: 1px solid rgba(155, 127, 232, 0.2);
+      }
+
+      /* BACK BUTTON */
+      .back-btn {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        padding: 5px 10px;
+        border-radius: 4px;
+        border: 1px solid var(--border-bright);
+        background: transparent;
+        color: var(--text-dim);
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.15s;
+        margin-bottom: 14px;
+        white-space: nowrap;
+      }
+
+      .back-btn:hover {
+        border-color: var(--php-blue);
+        color: var(--php-blue);
+      }
+
+      /* HEADER ACTIONS */
+      .header-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        flex-shrink: 0;
+        margin-left: 12px;
+      }
+
+      /* ── PROGRESS BAR ── */
+      .progress-wrap {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--progress-bg);
+        backdrop-filter: blur(12px);
+        position: sticky;
+        top: 128px;
+        z-index: 90;
+        box-shadow: var(--nav-shadow);
+      }
+
+      .progress-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 10px;
+      }
+
+      .progress-label {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+      }
+
+      .sec-dur {
+        opacity: 0.6;
+        margin-left: 4px;
+        font-weight: 400;
+        font-size: 9px;
+      }
+
+      .progress-count {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--php-blue);
+      }
+
+      .progress-count span {
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+
+      .bar-track {
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+
+      .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--php-blue), var(--php-purple));
+        border-radius: 2px;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        width: 0%;
+      }
+
+      .stats-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        margin-top: 2px;
+      }
+
+      .stat {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 10px;
+        color: var(--text-dim);
+      }
+
+      .stat-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+
+      /* ── SECTION ── */
+      .section {
+        margin: 0;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 20px 10px;
+        cursor: pointer;
+        user-select: none;
+        position: sticky;
+        top: 216px;
+        background: var(--section-header-bg);
+        backdrop-filter: blur(8px);
+        z-index: 50;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .section-header:hover {
+        background: var(--section-hover);
+      }
+
+      .section-num {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        padding: 2px 6px;
+        border-radius: 2px;
+        text-transform: uppercase;
+        flex-shrink: 0;
+      }
+
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--white);
+        flex: 1;
+      }
+
+      .section-prog {
+        font-size: 10px;
+        color: var(--text-dim);
+      }
+
+      .section-chevron {
+        font-size: 10px;
+        color: var(--text-muted);
+        transition: transform 0.2s;
+      }
+
+      .section.collapsed .section-chevron {
+        transform: rotate(-90deg);
+      }
+
+      .section.collapsed .section-videos {
+        display: none;
+      }
+
+      /* ── VIDEO ROW ── */
+      .video-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 20px;
+        border-bottom: 1px solid rgba(30, 37, 48, 0.5);
+        cursor: pointer;
+        transition: background 0.15s;
+        position: relative;
+      }
+
+      .video-item:hover {
+        background: var(--item-hover);
+      }
+
+      .video-item.done {
+        background: var(--item-done-bg);
+      }
+
+      .video-item.done:hover {
+        background: var(--item-done-hover);
+      }
+
+      .check {
+        width: 18px;
+        height: 18px;
+        border-radius: 3px;
+        border: 1.5px solid var(--border-bright);
+        flex-shrink: 0;
+        margin-top: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        font-size: 10px;
+      }
+
+      .video-item.done .check {
+        background: var(--php-green);
+        border-color: var(--php-green);
+        color: #0a0c10;
+      }
+
+      .video-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .video-num {
+        font-size: 9px;
+        color: var(--text-muted);
+        letter-spacing: 0.08em;
+        margin-bottom: 2px;
+      }
+
+      .video-title {
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--text);
+        transition: color 0.2s;
+      }
+
+      .video-item.done .video-title {
+        color: var(--text-muted);
+        text-decoration: line-through;
+        text-decoration-color: rgba(107, 203, 119, 0.4);
+      }
+
+      .video-duration {
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-top: 3px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* YouTube link icon */
+      .yt-link {
+        flex-shrink: 0;
+        align-self: flex-start;
+        margin-top: 3px;
+        font-size: 11px;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 2px 4px;
+        border-radius: 3px;
+        transition: color 0.15s;
+      }
+
+      .yt-link:hover {
+        color: var(--php-blue);
+      }
+
+      /* ── SECTION COLORS ── */
+      .sc0 .section-num {
+        background: color-mix(in srgb, var(--php-blue) 12%, transparent);
+        color: var(--php-blue);
+      }
+      .sc1 .section-num {
+        background: color-mix(in srgb, var(--php-cyan) 12%, transparent);
+        color: var(--php-cyan);
+      }
+      .sc2 .section-num {
+        background: color-mix(in srgb, var(--php-purple) 12%, transparent);
+        color: var(--php-purple);
+      }
+      .sc3 .section-num {
+        background: color-mix(in srgb, var(--php-orange) 12%, transparent);
+        color: var(--php-orange);
+      }
+      .sc4 .section-num {
+        background: color-mix(in srgb, var(--php-green) 12%, transparent);
+        color: var(--php-green);
+      }
+      .sc5 .section-num {
+        background: color-mix(in srgb, #eb9f7b 12%, transparent);
+        color: #eb9f7b;
+      }
+
+      /* ── BOTTOM CLEAR BTN ── */
+      .footer {
+        padding: 24px 20px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .btn {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        padding: 8px 16px;
+        border-radius: 4px;
+        border: 1px solid var(--border-bright);
+        background: transparent;
+        color: var(--text-dim);
+        cursor: pointer;
+        transition: all 0.15s;
+        text-transform: uppercase;
+      }
+
+      .btn:hover {
+        border-color: var(--php-blue);
+        color: var(--php-blue);
+        background: color-mix(in srgb, var(--php-blue) 8%, transparent);
+      }
+
+      .btn-danger:hover {
+        border-color: #e06c75;
+        color: #e06c75;
+        background: rgba(224, 108, 117, 0.06);
+      }
+
+      /* ── SCROLL TO TOP ── */
+      .fab {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: var(--card);
+        border: 1px solid var(--border-bright);
+        color: var(--text-dim);
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        z-index: 200;
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+      }
+
+      .fab.visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .fab:hover {
+        border-color: var(--php-blue);
+        color: var(--php-blue);
+      }
+
+      /* ── DAILY TARGET PANEL ── */
+      .target-wrap {
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .target-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .target-label {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        flex: 1;
+      }
+
+      .target-input-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .target-input {
+        width: 52px;
+        background: var(--bg);
+        border: 1px solid var(--border-bright);
+        border-radius: 4px;
+        color: var(--php-orange);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 3px 6px;
+        text-align: center;
+        outline: none;
+        transition: border-color 0.15s;
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+
+      .target-input::-webkit-outer-spin-button,
+      .target-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+      }
+
+      .target-input:focus {
+        border-color: var(--php-orange);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--php-orange) 15%, transparent);
+      }
+
+      .target-input-unit {
+        font-size: 10px;
+        color: var(--text-dim);
+      }
+
+      .target-bar-track {
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-bottom: 6px;
+      }
+
+      .target-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--php-orange), var(--php-purple));
+        border-radius: 2px;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        width: 0%;
+      }
+
+      .target-stats {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .target-stat {
+        font-size: 10px;
+        color: var(--text-dim);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .target-stat-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--php-orange);
+      }
+
+      /* ── TODAY TARGET VIDEO MARK ── */
+      .video-item.today-target {
+        border-left: 2px solid var(--php-orange);
+      }
+
+      .today-badge {
+        font-size: 8px;
+        letter-spacing: 0.08em;
+        padding: 1px 5px;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--php-orange) 14%, transparent);
+        color: var(--php-orange);
+        border: 1px solid color-mix(in srgb, var(--php-orange) 30%, transparent);
+        flex-shrink: 0;
+        align-self: flex-start;
+        margin-top: 3px;
+        text-transform: uppercase;
+      }
+
+      /* ── SECTION COMPLETE FLASH ── */
+      @keyframes flashGreen {
+        0% {
+          background: rgba(107, 203, 119, 0);
+        }
+        30% {
+          background: rgba(107, 203, 119, 0.08);
+        }
+        100% {
+          background: rgba(107, 203, 119, 0);
+        }
+      }
+
+      .section.complete-flash {
+        animation: flashGreen 0.6s ease;
+      }
+
+      /* ── NOT FOUND ── */
+      .not-found {
+        padding: 80px 20px;
+        text-align: center;
+        color: var(--text-muted);
+      }
+
+      .not-found h2 {
+        font-family: "Syne", sans-serif;
+        font-size: 20px;
+        color: var(--text-dim);
+        margin-bottom: 12px;
+      }
+
+      .not-found p { font-size: 12px; margin-bottom: 20px; }
+      .not-found a { color: var(--php-blue); font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <!-- Rendered by JS -->
+    </div>
+
+    <div
+      class="fab"
+      id="fab"
+      onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    >
+      ↑
+    </div>
+
+    <script>
+      const COURSES_KEY = "yt-courses";
+      const THEME_KEY   = "yt-tracker-theme";
+      const TARGET_KEY  = "yt-daily-target";
+
+      // ── THEME ──
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(THEME_KEY, next);
+      }
+
+      (function initTheme() {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored) {
+          document.documentElement.setAttribute("data-theme", stored);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+
+      // ── LOAD COURSE ──
+      const params = new URLSearchParams(window.location.search);
+      const courseId = params.get("course");
+
+      function getCourses() {
+        try { return JSON.parse(localStorage.getItem(COURSES_KEY)) || []; }
+        catch { return []; }
+      }
+
+      const course = getCourses().find(c => c.id === courseId);
+
+      // ── UTILS ──
+      function parseSecs(d) {
+        if (!d) return 0;
+        const p = d.split(":").map(Number);
+        return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + (p[1] || 0);
+      }
+
+      function fmtTime(secs) {
+        if (secs <= 0) return "0m";
+        const h = Math.floor(secs / 3600);
+        const m = Math.round((secs % 3600) / 60);
+        if (h > 0 && m > 0) return h + "h " + m + "m";
+        if (h > 0) return h + "h";
+        return m + "m";
+      }
+
+      function today() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      // ── AUTO-GROUP INTO SECTIONS OF 15 ──
+      const CHAPTER_SIZE = 15;
+
+      function buildSections(videos) {
+        const sectionNames = [
+          "Part 1", "Part 2", "Part 3", "Part 4", "Part 5",
+          "Part 6", "Part 7", "Part 8", "Part 9", "Part 10"
+        ];
+        const colorClasses = ["sc0", "sc1", "sc2", "sc3", "sc4", "sc5"];
+        const sections = [];
+        let i = 0, idx = 0;
+        while (i < videos.length) {
+          const chunk = videos.slice(i, i + CHAPTER_SIZE);
+          sections.push({
+            id: "sec" + (idx + 1),
+            label: "S" + (idx + 1),
+            colorClass: colorClasses[idx % colorClasses.length],
+            title: sectionNames[idx] || ("Part " + (idx + 1)),
+            videos: chunk
+          });
+          i += CHAPTER_SIZE;
+          idx++;
+        }
+        return sections;
+      }
+
+      // ── STATE ──
+      const PROGRESS_KEY = "yt-progress-" + courseId;
+      let done = new Set();
+      let timestamps = {};
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(PROGRESS_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            done = new Set(data.done || []);
+            timestamps = data.ts || {};
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify({ done: [...done], ts: timestamps }));
+      }
+
+      function initTarget() {
+        const stored = localStorage.getItem(TARGET_KEY);
+        if (stored !== null) {
+          document.getElementById("target-hours").value = stored;
+        }
+      }
+
+      function onTargetChange() {
+        const val = document.getElementById("target-hours").value;
+        localStorage.setItem(TARGET_KEY, val);
+        updateProgress();
+      }
+
+      // ── GLOBALS SET AFTER RENDER ──
+      let sections = [];
+      let videoDurs = {};
+      let totalSecs = 0;
+      let allVideos = [];
+
+      // ── UPDATE PROGRESS ──
+      function updateProgress() {
+        const total = allVideos.length;
+        const count = done.size;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        document.getElementById("bar").style.width = pct + "%";
+        document.getElementById("pct").textContent = pct + "%";
+        document.getElementById("done-count").textContent = count + " done";
+        document.getElementById("left-count").textContent = (total - count) + " left";
+
+        // Time stats
+        let doneSecs = 0, leftSecs = 0, todaySecs = 0;
+        const t = today();
+        allVideos.forEach(v => {
+          if (done.has(v.n)) {
+            doneSecs += videoDurs[v.n];
+            if (timestamps[v.n] === t) todaySecs += videoDurs[v.n];
+          } else {
+            leftSecs += videoDurs[v.n];
+          }
+        });
+        document.getElementById("time-done").textContent = fmtTime(doneSecs) + " watched";
+        document.getElementById("time-left").textContent = fmtTime(leftSecs) + " left";
+        document.getElementById("time-today").textContent = fmtTime(todaySecs) + " today";
+
+        // Section progress labels
+        sections.forEach(s => {
+          const doneInSection = s.videos.filter(v => done.has(v.n)).length;
+          const el = document.getElementById("sprog-" + s.id);
+          if (el) {
+            const labelEl = el.querySelector(".sec-count");
+            if (labelEl) labelEl.textContent = doneInSection + "/" + s.videos.length;
+          }
+        });
+
+        updateDailyTarget(todaySecs);
+      }
+
+      function updateDailyTarget(todaySecs) {
+        const targetHrs = parseFloat(document.getElementById("target-hours").value) || 0;
+        const targetSecs = targetHrs * 3600;
+
+        // Clear previous today-target marks
+        document.querySelectorAll(".video-item.today-target").forEach(el => {
+          el.classList.remove("today-target");
+          const badge = el.querySelector(".today-badge");
+          if (badge) badge.remove();
+        });
+
+        let remainSecs = Math.max(0, targetSecs - todaySecs);
+        const targetVideoNums = new Set();
+
+        if (remainSecs > 0) {
+          for (const v of allVideos) {
+            if (done.has(v.n)) continue;
+            targetVideoNums.add(v.n);
+            remainSecs -= videoDurs[v.n];
+            if (remainSecs <= 0) break;
+          }
+        }
+
+        // Apply marks
+        document.querySelectorAll(".video-item").forEach(el => {
+          const vidNum = parseInt(el.dataset.vidNum);
+          if (targetVideoNums.has(vidNum)) {
+            el.classList.add("today-target");
+            if (!el.querySelector(".today-badge")) {
+              const badge = document.createElement("span");
+              badge.className = "today-badge";
+              badge.textContent = "today";
+              el.appendChild(badge);
+            }
+          }
+        });
+
+        // Stats
+        const pct = targetSecs > 0 ? Math.min(100, Math.round((todaySecs / targetSecs) * 100)) : 0;
+        document.getElementById("target-bar").style.width = pct + "%";
+        document.getElementById("target-done-time").textContent = fmtTime(todaySecs) + " done today";
+        const stillNeed = Math.max(0, targetSecs - todaySecs);
+        document.getElementById("target-remain-time").textContent =
+          stillNeed > 0 ? fmtTime(stillNeed) + " remaining" : "✓ target reached!";
+        document.getElementById("target-lesson-count").textContent =
+          targetVideoNums.size > 0 ? targetVideoNums.size + " lessons to go" : (targetSecs > 0 ? "✓ done" : "no target");
+      }
+
+      function toggleVideo(n, el) {
+        if (done.has(n)) {
+          done.delete(n);
+          delete timestamps[n];
+          el.classList.remove("done");
+          el.querySelector(".check").textContent = "";
+        } else {
+          done.add(n);
+          timestamps[n] = today();
+          el.classList.add("done");
+          el.querySelector(".check").textContent = "✓";
+          const sectionEl = el.closest(".section");
+          const allVids = sectionEl.querySelectorAll(".video-item");
+          const allDone = [...allVids].every(v => v.classList.contains("done"));
+          if (allDone) {
+            sectionEl.classList.add("complete-flash");
+            setTimeout(() => sectionEl.classList.remove("complete-flash"), 700);
+          }
+        }
+        saveState();
+        updateProgress();
+      }
+
+      function expandAll() {
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("collapsed"));
+      }
+
+      function collapseAll() {
+        document.querySelectorAll(".section").forEach(s => s.classList.add("collapsed"));
+      }
+
+      function clearAll() {
+        if (!confirm("Reset all progress for this course?")) return;
+        done.clear();
+        timestamps = {};
+        saveState();
+        document.querySelectorAll(".video-item").forEach(el => {
+          el.classList.remove("done");
+          el.querySelector(".check").textContent = "";
+        });
+        updateProgress();
+      }
+
+      // ── RENDER ──
+      function render() {
+        const app = document.getElementById("app");
+
+        if (!course) {
+          app.innerHTML = `
+            <div class="not-found">
+              <h2>Course not found</h2>
+              <p>This course may have been removed from your library.</p>
+              <a href="index.html">← Back to Library</a>
+            </div>`;
+          return;
+        }
+
+        // Update page title
+        document.getElementById("page-title").textContent = course.title + " — Tracker";
+
+        // Build sections
+        sections = buildSections(course.videos);
+        allVideos = course.videos;
+        allVideos.forEach(v => { videoDurs[v.n] = parseSecs(v.d); });
+        totalSecs = Object.values(videoDurs).reduce((a, b) => a + b, 0);
+
+        const totalVideos = allVideos.length;
+
+        // Inject HTML (same structure as original)
+        app.innerHTML = `
+          <div class="header">
+            <div class="header-content">
+              <a class="back-btn" href="index.html">← Library</a>
+              <div class="header-eyebrow">// progress tracker</div>
+              <div class="header-title"><span>${course.channelTitle || "YouTube"}</span> ${course.title}</div>
+              <div class="header-meta">
+                <span class="badge badge-blue">${totalVideos} videos</span>
+                <span class="badge badge-purple">${sections.length} parts</span>
+                <span class="badge badge-blue">${fmtTime(totalSecs)} total</span>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button
+                class="btn"
+                id="theme-toggle"
+                style="padding: 6px; border-radius: 6px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;"
+              >🌓</button>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-row">
+              <span class="progress-label">Overall Progress</span>
+              <span class="progress-count" id="pct">0%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="bar"></div>
+            </div>
+            <div class="stats-row">
+              <div class="stat">
+                <div class="stat-dot" style="background: var(--php-green)"></div>
+                <span id="done-count">0 done</span>
+              </div>
+              <div class="stat">
+                <div class="stat-dot" style="background: var(--text-muted)"></div>
+                <span id="left-count">${totalVideos} left</span>
+              </div>
+              <div class="stat">
+                <div class="stat-dot" style="background: var(--php-blue)"></div>
+                <span id="time-done">0m watched</span>
+              </div>
+              <div class="stat">
+                <div class="stat-dot" style="background: var(--text-muted)"></div>
+                <span id="time-left">—</span>
+              </div>
+              <div class="stat">
+                <div class="stat-dot" style="background: var(--php-cyan)"></div>
+                <span id="time-today">0m today</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DAILY TARGET PANEL -->
+          <div class="target-wrap" id="target-wrap">
+            <div class="target-row">
+              <span class="target-label">📅 Daily Target</span>
+              <div class="target-input-group">
+                <input
+                  type="number"
+                  id="target-hours"
+                  class="target-input"
+                  min="0"
+                  max="24"
+                  step="0.5"
+                  value="3"
+                />
+                <span class="target-input-unit">hrs</span>
+              </div>
+            </div>
+            <div class="target-bar-track">
+              <div class="target-bar-fill" id="target-bar"></div>
+            </div>
+            <div class="target-stats">
+              <div class="target-stat">
+                <div class="target-stat-dot" style="background: var(--php-orange)"></div>
+                <span id="target-done-time">0m done today</span>
+              </div>
+              <div class="target-stat">
+                <div class="target-stat-dot" style="background: var(--php-purple)"></div>
+                <span id="target-remain-time">— remaining</span>
+              </div>
+              <div class="target-stat">
+                <div class="target-stat-dot" style="background: var(--text-muted)"></div>
+                <span id="target-lesson-count">— lessons to go</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="sections-container"></div>
+
+          <div class="footer">
+            <button class="btn" id="btn-expand">Expand All</button>
+            <button class="btn" id="btn-collapse">Collapse All</button>
+            <button class="btn btn-danger" id="btn-reset">Reset</button>
+          </div>
+        `;
+
+        // Wire footer buttons
+        document.getElementById("btn-expand").addEventListener("click", expandAll);
+        document.getElementById("btn-collapse").addEventListener("click", collapseAll);
+        document.getElementById("btn-reset").addEventListener("click", clearAll);
+        document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
+        document.getElementById("target-hours").addEventListener("input", onTargetChange);
+        // Build section + video DOM
+        const container = document.getElementById("sections-container");
+
+        sections.forEach(s => {
+          const doneCount = s.videos.filter(v => done.has(v.n)).length;
+          const sectionSecs = s.videos.reduce((acc, v) => acc + parseSecs(v.d), 0);
+          const sectionDuration = fmtTime(sectionSecs);
+
+          const sec = document.createElement("div");
+          sec.className = "section " + s.colorClass;
+          sec.id = "section-" + s.id;
+
+          sec.innerHTML = `
+            <div class="section-header">
+              <span class="section-num">${s.label}</span>
+              <span class="section-title">${s.title}</span>
+              <span class="section-prog" id="sprog-${s.id}">
+                <span class="sec-count">${doneCount}/${s.videos.length}</span>
+                <span class="sec-dur">• ${sectionDuration}</span>
+              </span>
+              <span class="section-chevron">▾</span>
+            </div>
+            <div class="section-videos" id="videos-${s.id}"></div>
+          `;
+
+          // Wire section header toggle
+          sec.querySelector(".section-header").addEventListener("click", () => {
+            sec.classList.toggle("collapsed");
+          });
+          const videosEl = sec.querySelector(".section-videos");
+
+          s.videos.forEach(v => {
+            const item = document.createElement("div");
+            item.className = "video-item" + (done.has(v.n) ? " done" : "");
+            item.dataset.vidNum = v.n;
+            item.innerHTML = `
+              <div class="check">${done.has(v.n) ? "✓" : ""}</div>
+              <div class="video-info">
+                <div class="video-num">#${String(v.n).padStart(3, "0")}</div>
+                <div class="video-title">${v.t}</div>
+                <div class="video-duration">${v.d}</div>
+              </div>
+              ${v.videoId ? `<a class="yt-link" href="https://www.youtube.com/watch?v=${v.videoId}" target="_blank" onclick="event.stopPropagation()" title="Watch on YouTube">▶</a>` : ""}
+            `;
+            item.addEventListener("click", () => toggleVideo(v.n, item));
+            videosEl.appendChild(item);
+          });
+
+          container.appendChild(sec);
+        });
+
+        // Init target then compute progress
+        initTarget();
+        updateProgress();
+      }
+
+      // ── FAB VISIBILITY ──
+      window.addEventListener("scroll", () => {
+        const fab = document.getElementById("fab");
+        if (!fab) return;
+        if (window.scrollY > 300) fab.classList.add("visible");
+        else fab.classList.remove("visible");
+      });
+
+      // ── INIT ──
+      loadState();
+      render();
+    </script>
+  </body>
+</html>
